@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RDX1 Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* تأثير خلفي متحرك */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 50, 50, 0.1) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.7; }
+        }
+
+        /* الصورة الرئيسية */
+        .main-logo {
+            width: 280px;
+            height: 280px;
+            margin-bottom: 25px;
+            position: relative;
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+            transition: transform 0.5s ease;
+        }
+
+        .main-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .main-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 15px;
+            border: 3px solid rgba(255, 50, 50, 0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* العنوان */
+        .title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff0000, #ff4444, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 300;
+        }
+
+        /* شريط التحميل */
+        .loading-container {
+            width: 300px;
+            margin-top: 20px;
+        }
+
+        .loading-text {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #ff4444;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .loading-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff0000, #ff5555);
+            border-radius: 3px;
+            animation: loading 2s ease-in-out infinite;
+            position: relative;
+        }
+
+        .loading-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* معلومات الإصدار */
+        .version {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+
+        .watermark {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #444;
+            font-size: 0.8rem;
+        }
+
+        /* إشعارات */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 20, 30, 0.95);
+            border-left: 4px solid #ff0000;
+            padding: 15px 20px;
+            border-radius: 8px;
+            min-width: 300px;
+            max-width: 400px;
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-title {
+            font-weight: 700;
+            color: #ff4444;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .notification-desc {
+            color: #ccc;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* زر الإغلاق */
+        .close-notification {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-notification:hover {
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <!-- تأثير الخلفية -->
+    <div class="bg-animation"></div>
+
+    <!-- الصورة الرئيسية -->
+    <div class="main-logo">
+        <img src="https://d.top4top.io/p_3622v5d751.png" alt="RDX1 Logo">
+    </div>
+
+    <!-- العنوان -->
+    <h1 class="title">RDX1 BYPASS</h1>
+    <p class="subtitle">Advanced FiveM Menu System</p>
+
+    <!-- شريط التحميل -->
+    <div class="loading-container">
+        <div class="loading-text">INITIALIZING...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <!-- معلومات الإصدار -->
+    <div class="version">v2.4.1</div>
+    <div class="watermark">Powered by RDX1</div>
+
+    <!-- قالب الإشعار -->
+    <div class="notification" id="notification">
+        <button class="close-notification" onclick="hideNotification()">×</button>
+        <div class="notification-title" id="notification-title">Welcome</div>
+        <div class="notification-desc" id="notification-desc">RDX1 Menu initialized successfully!</div>
+    </div>
+
+    <script>
+        // متغيرات النظام
+        let isMenuVisible = false;
+        let currentMenu = [];
+        let hoveredIndex = 0;
+
+        // التواصل مع Lua
+        window.addEventListener('message', function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            } catch (e) {
+                console.error('Error parsing message:', e);
+            }
+        });
+
+        // معالجة الرسائل من Lua
+        function handleMessage(data) {
+            switch (data.action) {
+                case 'showUI':
+                    showMenu(data.visible);
+                    break;
+                case 'showNotification':
+                    showNotification(data.title, data.desc, data.duration || 5000);
+                    break;
+                case 'updateElements':
+                    updateMenuElements(data.elements);
+                    break;
+                case 'keydown':
+                    setHoveredIndex(data.index);
+                    break;
+                case 'updateKeyboard':
+                    // تحديث لوحة المفاتيح (يمكن تطويرها لاحقًا)
+                    break;
+                case 'displayFreecam':
+                    // تحديث وضعية الكاميرا الحرة
+                    break;
+                default:
+                    console.log('Unhandled action:', data.action);
+            }
+        }
+
+        function showMenu(visible) {
+            isMenuVisible = visible;
+            if (visible) {
+                document.querySelector('.loading-text').textContent = "MENU READY";
+                document.querySelector('.loading-progress').style.animation = 'none';
+                document.querySelector('.loading-progress').style.width = '100%';
+            } else {
+                document.querySelector('.loading-text').textContent = "DISCONNECTED";
+                document.querySelector('.loading-progress').style.animation = 'loading 2s ease-in-out infinite';
+            }
+        }
+
+        function showNotification(title, description, duration) {
+            const notification = document.getElementById('notification');
+            const titleEl = document.getElementById('notification-title');
+            const descEl = document.getElementById('notification-desc');
+            
+            titleEl.textContent = title;
+            descEl.textContent = description;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                hideNotification();
+            }, duration);
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.remove('show');
+        }
+
+        function updateMenuElements(elements) {
+            if (!elements || !Array.isArray(elements)) return;
+            currentMenu = elements;
+        }
+
+        function setHoveredIndex(index) {
+            hoveredIndex = index;
+        }
+
+        function sendToLua(data) {
+            if (window.invokeNative) {
+                window.invokeNative('sendMessage', JSON.stringify(data));
+            } else if (window.parent) {
+                window.parent.postMessage(JSON.stringify(data), '*');
+            }
+        }
+
+        // تحديث شريط التحميل تلقائيًا
+        setTimeout(() => {
+            document.querySelector('.loading-text').textContent = "LOADING COMPONENTS...";
+        }, 1000);
+
+        setTimeout(() => {
+            document.querySelector('.loading-text').textContent = "CONNECTING TO SERVER...";
+        }, 2000);
+
+        // عرض إشعار ترحيبي بعد التحميل
+        setTimeout(() => {
+            showNotification('RDX1 Ready', 'Press H to open menu', 4000);
+        }, 3500);
+    </script>
+</body>
+</html>
